@@ -3,6 +3,11 @@
    ========================================================= */
 
 /* ---------- Dialog 基础 ---------- */
+/* 不支持 <dialog> 的旧版微信内核里，未打开的弹层会被当成普通元素显示出来；显式隐藏，打开时再由 .modal[open] 覆盖 */
+.modal:not([open]) {
+  display: none !important;
+}
+
 .modal {
   position: fixed;
   inset: 0;

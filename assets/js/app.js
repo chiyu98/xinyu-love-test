@@ -733,6 +733,8 @@
      启动
      --------------------------------------------------------- */
   renderRoute();
+  // 首页已渲染：告诉 index.html 里的启动守护“加载成功”，占位层已被替换
+  window.__XINYU_READY__ = true;
 
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener('load', () => {

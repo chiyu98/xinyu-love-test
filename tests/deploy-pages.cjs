@@ -1,7 +1,7 @@
 /* 把运行期文件发布到 gh-pages 分支并推送，触发 GitHub Pages 重新构建。
  *
  * 做法：在系统临时目录里新建一个干净的 git 仓库，只放入运行期文件
- * （index.html、manifest.webmanifest、sw.js、assets/、README.md、.nojekyll），
+ * （index.html、manifest.webmanifest、sw.js、assets/ 下的字体与图标、README.md、.nojekyll），
  * 生成单个提交后强制推送到 gh-pages —— 因此部署分支只保留最近一次发布，
  * 不需要先克隆仓库，整次发布只有「推送」一次网络操作（失败会自动重试）。
  *
@@ -24,6 +24,8 @@ const REMOTE = 'https://github.com/' + REPO + '.git';
 const DRY = process.argv.includes('--dry-run');
 // 部署分支只放这些运行期文件（.nojekyll 会在临时目录里自动补上）
 const DEPLOY_ITEMS = ['index.html', 'manifest.webmanifest', 'sw.js', 'README.md', 'assets'];
+// CSS / JS 源文件已内联进 index.html，不再发布到 gh-pages
+const DEPLOY_SKIP = ['assets/css', 'assets/js'];
 const TMP = path.join(os.tmpdir(), 'opencode');
 const WORK = path.join(TMP, 'xinyu-gh-pages');
 const STAMP = path.join(TMP, 'xinyu-gh-pages.last'); // 记录上次成功推送的 git tree 哈希，用于判断「无变化」
@@ -71,6 +73,7 @@ async function main() {
   for (const item of DEPLOY_ITEMS) {
     fs.cpSync(path.join(ROOT, item), path.join(WORK, item), { recursive: true });
   }
+  for (const rel of DEPLOY_SKIP) fs.rmSync(path.join(WORK, rel), { recursive: true, force: true });
   fs.writeFileSync(path.join(WORK, '.nojekyll'), '');
   git(['add', '-A'], WORK);
 
