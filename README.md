@@ -268,7 +268,7 @@ node tests/resilience.cjs
 
 - 默认地址 `http://127.0.0.1:8765/`，可用环境变量 `BASE_URL` 覆盖；浏览器路径可用 `EDGE_PATH` 覆盖。
 - 当前结果：**本地 126 项断言全部通过**（desktop 87 / mobile 16 / reduced 4 / offline 11 / file 8）；`tests/resilience.cjs` 另有 **12 项全部通过**（本地合计 138 项）。
-- 线上验证：以 `BASE_URL=https://chiyu98.github.io/xinyu-love-test/` 对 GitHub Pages 上的正式站点重跑 desktop / mobile / reduced / offline 四个套件（共 118 项，含真实 HTTPS 下的 Service Worker 接管与断网全流程）同样全部通过；`file` 套件针对本地文件，不受 `BASE_URL` 影响。
+- 线上验证：以 `BASE_URL=https://chiyu98.github.io/xinyu-love-test/` 对 GitHub Pages 上的正式站点重跑 desktop / mobile / reduced / offline 四个套件（共 118 项，含真实 HTTPS 下的 Service Worker 接管与断网全流程）同样全部通过——弱网优化版本上线后已按同样方式重跑确认；`file` 套件针对本地文件，不受 `BASE_URL` 影响。
 
 覆盖内容：
 
