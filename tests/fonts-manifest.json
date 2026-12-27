@@ -1,0 +1,71 @@
+{
+  "totalBytes": 816672,
+  "files": [
+    {
+      "name": "noto-serif-sc-1-7acced.woff2",
+      "bytes": 57216,
+      "base": "noto-serif-sc-1"
+    },
+    {
+      "name": "noto-serif-sc-2-016b83.woff2",
+      "bytes": 87360,
+      "base": "noto-serif-sc-2"
+    },
+    {
+      "name": "noto-serif-sc-3-4d010a.woff2",
+      "bytes": 99932,
+      "base": "noto-serif-sc-3"
+    },
+    {
+      "name": "noto-serif-sc-4-1ad763.woff2",
+      "bytes": 106888,
+      "base": "noto-serif-sc-4"
+    },
+    {
+      "name": "noto-serif-sc-5-410e4a.woff2",
+      "bytes": 44756,
+      "base": "noto-serif-sc-5"
+    },
+    {
+      "name": "noto-sans-sc-1-2e6138.woff2",
+      "bytes": 44220,
+      "base": "noto-sans-sc-1"
+    },
+    {
+      "name": "noto-sans-sc-2-fe80e4.woff2",
+      "bytes": 64016,
+      "base": "noto-sans-sc-2"
+    },
+    {
+      "name": "noto-sans-sc-3-1fa73e.woff2",
+      "bytes": 75724,
+      "base": "noto-sans-sc-3"
+    },
+    {
+      "name": "noto-sans-sc-4-d533e5.woff2",
+      "bytes": 82520,
+      "base": "noto-sans-sc-4"
+    },
+    {
+      "name": "noto-sans-sc-5-199ce9.woff2",
+      "bytes": 35112,
+      "base": "noto-sans-sc-5"
+    },
+    {
+      "name": "fraunces-italic-600-23f72a.woff2",
+      "bytes": 45552,
+      "base": "fraunces-italic-600"
+    },
+    {
+      "name": "fraunces-normal-600-5f1c92.woff2",
+      "bytes": 36444,
+      "base": "fraunces-normal-600"
+    },
+    {
+      "name": "dm-sans-normal-500-7bf8fb.woff2",
+      "bytes": 36932,
+      "base": "dm-sans-normal-500"
+    }
+  ],
+  "rules": 42
+}

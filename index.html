@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F0E6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="心屿">
+  <meta name="description" content="心屿 · 恋爱依恋图鉴：10 道真实关系情境题，约 2 分钟，看见你的依恋坐标、恋爱超能力与关系处方。">
+  <meta property="og:title" content="你是怎样去爱的？｜心屿 · 恋爱依恋图鉴">
+  <meta property="og:description" content="10 道情境题，看见你靠近爱的方式。">
+  <meta property="og:type" content="website">
+  <title>你是怎样去爱的？｜心屿 · 恋爱依恋图鉴</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/css/fonts.css">
+  <link rel="stylesheet" href="./assets/css/base.css">
+  <link rel="stylesheet" href="./assets/css/home.css">
+  <link rel="stylesheet" href="./assets/css/test.css">
+  <link rel="stylesheet" href="./assets/css/result.css">
+  <link rel="stylesheet" href="./assets/css/modals.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">跳到主要内容</a>
+
+  <!-- 主视图：由 app.js 根据路由渲染 -->
+  <div id="view" tabindex="-1"></div>
+
+  <!-- 结果生成中的过渡层 -->
+  <div id="analyzing" class="analyzing" aria-hidden="true" role="status" aria-live="polite">
+    <div class="analyzing-inner">
+      <div class="analyzing-orbit" aria-hidden="true">
+        <span class="orbit-ring orbit-ring-1"></span>
+        <span class="orbit-ring orbit-ring-2"></span>
+        <span class="orbit-dot orbit-dot-1"></span>
+        <span class="orbit-dot orbit-dot-2"></span>
+        <span class="orbit-heart">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 40C16 34 7 27 7 17.5C7 11.8 11.4 7.5 16.8 7.5C20 7.5 22.6 9.1 24 11.6C25.4 9.1 28 7.5 31.2 7.5C36.6 7.5 41 11.8 41 17.5C41 27 32 34 24 40Z" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <p class="analyzing-kicker">READING YOUR LOVE LANGUAGE</p>
+      <h2 class="analyzing-title" id="analyzing-title">正在读懂你靠近爱的方式…</h2>
+      <p class="analyzing-sub">答案没有好坏，只有此刻真实的你。</p>
+      <div class="analyzing-bar" aria-hidden="true"><span id="analyzing-bar-fill"></span></div>
+      <p class="analyzing-step" id="analyzing-step">01 / 03 · 整理你的依恋坐标</p>
+    </div>
+  </div>
+
+  <!-- 分享海报 -->
+  <dialog id="poster-dialog" class="modal poster-modal" aria-labelledby="poster-dialog-title">
+    <div class="modal-card poster-modal-card">
+      <button class="modal-close" type="button" data-close-dialog aria-label="关闭海报">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="poster-layout">
+        <div class="poster-preview-wrap">
+          <div class="poster-loading" id="poster-loading"><span></span><span></span><span></span></div>
+          <img id="poster-preview" alt="你的恋爱依恋图鉴分享海报" hidden>
+        </div>
+        <div class="poster-side">
+          <p class="eyebrow">SHARE YOUR PORTRAIT</p>
+          <h2 id="poster-dialog-title">你的专属图鉴<br>海报已生成。</h2>
+          <p class="poster-desc" id="poster-desc">把这一刻的自己，好好收藏。也可以发给那个你想让 TA 更懂你的人。</p>
+          <div class="poster-actions">
+            <button class="btn btn-primary btn-block" type="button" id="download-poster">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              保存海报图片
+            </button>
+            <button class="btn btn-outline btn-block" type="button" id="copy-share-text">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              复制分享文案
+            </button>
+          </div>
+          <p class="poster-tip">电脑端点击下载；手机端也可以长按海报保存到相册。</p>
+          <div class="poster-mini-note">
+            <span class="mini-heart" aria-hidden="true">♥</span>
+            <span id="poster-note-text">你的结果只保存在这台设备上，海报由本机即时生成。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 我的记录 -->
+  <dialog id="history-dialog" class="modal history-modal" aria-labelledby="history-dialog-title">
+    <div class="modal-card history-modal-card">
+      <button class="modal-close" type="button" data-close-dialog aria-label="关闭记录">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <header class="history-head">
+        <p class="eyebrow">MY LITTLE ARCHIVE</p>
+        <h2 id="history-dialog-title">我的探索记录</h2>
+        <p>每一次认真看自己，都值得被留下来。记录只保存在这台设备上。</p>
+      </header>
+      <div class="history-body" id="history-body"></div>
+      <footer class="history-foot">
+        <button class="btn btn-outline btn-sm" type="button" data-close-dialog>先逛逛</button>
+        <button class="btn btn-primary btn-sm" type="button" id="history-start-btn">开启一次新探索</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 四种姿态预览 -->
+  <dialog id="type-dialog" class="modal type-modal" aria-labelledby="type-dialog-title">
+    <div class="modal-card type-modal-card" id="type-dialog-card"></div>
+  </dialog>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <noscript>
+    <div style="padding:40px;text-align:center;font-family:sans-serif">这个小程序需要开启 JavaScript 才能运行。请开启后刷新页面。</div>
+  </noscript>
+
+  <script src="./assets/js/data.js" defer></script>
+  <script src="./assets/js/charts.js" defer></script>
+  <script src="./assets/js/views-home.js" defer></script>
+  <script src="./assets/js/views-result.js" defer></script>
+  <script src="./assets/js/views-result-more.js" defer></script>
+  <script src="./assets/js/poster.js" defer></script>
+  <script src="./assets/js/overlays.js" defer></script>
+  <script src="./assets/js/app.js" defer></script>
+</body>
+</html>
