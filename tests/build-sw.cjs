@@ -16,6 +16,8 @@ const { buildHtml } = require('./build-html.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const SKIP_DIRS = new Set(['tests', 'node_modules', '.git']);
+// 只改 sw.js 模板策略、不改预缓存文件时，也把这里的版本号 +1，让已安装客户端拿到新的缓存名
+const SW_REV = 'r2';
 const files = [];
 
 function walk(dir) {
@@ -55,6 +57,7 @@ function priority(f) {
 precache.sort((a, b) => priority(a) - priority(b) || a.localeCompare(b));
 
 const hash = crypto.createHash('sha256');
+hash.update('sw:' + SW_REV + ';');
 for (const f of precache) {
   hash.update(f + ':');
   hash.update(fs.readFileSync(path.join(ROOT, f)));
@@ -85,9 +88,12 @@ function fetchWithTimeout(input, init, ms) {
   return fetch(input, options).finally(() => clearTimeout(timer));
 }
 
-// 单个文件缓存：失败或超时只跳过这一个，运行期用到时还会按需补缓存
+// 单个文件缓存：失败或超时只跳过这一个，运行期用到时还会按需补缓存。
+// index.html 强制回源（cache: reload），其余文件（字体 / 图标 / manifest）优先复用页面刚加载的 HTTP 缓存，
+// 不再把几百 KB 字体重新下载一遍，安装更快、也更省流量。
 function cacheFile(cache, url) {
-  return fetchWithTimeout(new Request(url, { cache: 'reload' }), null, 20000)
+  const init = url === 'index.html' ? { cache: 'reload' } : {};
+  return fetchWithTimeout(new Request(url, init), null, 20000)
     .then((res) => (res && res.ok ? cache.put(url, res) : undefined))
     .catch(() => undefined);
 }

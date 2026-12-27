@@ -10,7 +10,7 @@
    ========================================================= */
 'use strict';
 
-const VERSION = 'v2-99db80fb43';
+const VERSION = 'v2-8fbe6d1fd6';
 const CACHE = 'xinyu-precache-' + VERSION;
 const PRECACHE = [
   "index.html",
@@ -44,9 +44,12 @@ function fetchWithTimeout(input, init, ms) {
   return fetch(input, options).finally(() => clearTimeout(timer));
 }
 
-// 单个文件缓存：失败或超时只跳过这一个，运行期用到时还会按需补缓存
+// 单个文件缓存：失败或超时只跳过这一个，运行期用到时还会按需补缓存。
+// index.html 强制回源（cache: reload），其余文件（字体 / 图标 / manifest）优先复用页面刚加载的 HTTP 缓存，
+// 不再把几百 KB 字体重新下载一遍，安装更快、也更省流量。
 function cacheFile(cache, url) {
-  return fetchWithTimeout(new Request(url, { cache: 'reload' }), null, 20000)
+  const init = url === 'index.html' ? { cache: 'reload' } : {};
+  return fetchWithTimeout(new Request(url, init), null, 20000)
     .then((res) => (res && res.ok ? cache.put(url, res) : undefined))
     .catch(() => undefined);
 }
