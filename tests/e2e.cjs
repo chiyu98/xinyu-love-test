@@ -67,10 +67,11 @@ function monitor(page) {
   page.on('requestfailed', (r) => {
     const f = r.failure();
     const errorText = f ? f.errorText : '';
-    // 页面重载 / SW 接管的瞬间，浏览器可能主动取消正在进行的 favicon 请求（net::ERR_ABORTED）。
-    // 这是浏览器的正常行为，不代表资源缺失，单独计数、不计入失败。
-    if (errorText === 'net::ERR_ABORTED' && /\/assets\/icons\/favicon\./.test(r.url())) {
-      log.abortedFavicon = (log.abortedFavicon || 0) + 1;
+    // 页面重载 / 离开 / SW 接管的瞬间，浏览器会主动取消仍在进行的 favicon 与字体请求（net::ERR_ABORTED）。
+    // 字体走 font-display: swap，取消后自动使用系统字体兜底，不代表资源缺失；单独计数、不计入失败。
+    if (errorText === 'net::ERR_ABORTED' && /\/assets\/(icons\/favicon\.|fonts\/)/.test(r.url())) {
+      if (/\/assets\/fonts\//.test(r.url())) log.abortedFonts = (log.abortedFonts || 0) + 1;
+      else log.abortedFavicon = (log.abortedFavicon || 0) + 1;
       return;
     }
     const msg = 'requestfailed ' + r.url() + ' :: ' + errorText;
