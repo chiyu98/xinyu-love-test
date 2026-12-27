@@ -4,12 +4,15 @@
 
 一款原创的恋爱依恋测试 **PWA 小程序**：奶油纸张质感 + 杂志编辑风排版，原生 HTML / CSS / JavaScript 编写，**零依赖、无构建、无后端**，可安装到桌面或主屏幕，**断网也能完整使用**。
 
+**在线体验：** <https://chiyu98.github.io/xinyu-love-test/> —— 直接转发给朋友即可，手机浏览器打开就能用；支持「添加到主屏幕」，断网也能继续。
+
 ---
 
 ## 目录
 
 - [功能一览](#功能一览)
 - [本地运行](#本地运行)
+- [部署与更新](#部署与更新)
 - [测评说明：维度与计分](#测评说明维度与计分)
 - [报告里有什么](#报告里有什么)
 - [数据与隐私](#数据与隐私)
@@ -54,6 +57,32 @@ python -m http.server 8765 --bind 127.0.0.1
 - **PWA / 离线 / 剪贴板** 需要 `http://localhost` 或 `https` 这类安全上下文；用 `http://127.0.0.1:8765` 即可。
 - 直接双击 `index.html`（`file://`）也能完整答题、看报告、生成并下载海报；只是此环境下浏览器不提供 Service Worker，所以没有离线缓存。
 - 部署到任何静态托管（GitHub Pages、Cloudflare Pages、Vercel、对象存储 + CDN 等）即可上线，无需服务端。若部署在子路径下，当前相对路径写法（`./`）可直接工作。
+
+## 部署与更新
+
+线上版本托管在 GitHub Pages：
+
+- **在线地址**：<https://chiyu98.github.io/xinyu-love-test/>（已强制 HTTPS，HTTP 会自动跳转）
+- **源码仓库**：<https://github.com/chiyu98/xinyu-love-test> —— `main` 分支保存完整源码、测试与文档
+- **发布分支**：`gh-pages` —— 只包含运行期文件（`index.html`、`manifest.webmanifest`、`sw.js`、`assets/`、`README.md` 与 `.nojekyll`），`tests/` 不会对外暴露
+
+发布或更新线上版本：
+
+```bash
+# 1. 改完后重新生成 Service Worker，并自检
+node tests/build-sw.cjs
+node tests/smoke-render.cjs
+
+# 2. 提交源码与文档
+git add -A && git commit -m "..." && git push origin main
+
+# 3. 同步运行期文件到 gh-pages 分支并推送（触发 GitHub Pages 重建）
+node tests/deploy-pages.cjs
+```
+
+`tests/deploy-pages.cjs` 会把 `gh-pages` 克隆到一个临时目录，用当前运行期文件全量覆盖后提交、推送；没有变化时不会产生提交，加 `--dry-run` 可只预览差异。推送后通常 1 分钟内构建完成；受 GitHub Pages 的 `max-age=600` 缓存影响，个别访客可能最多约 10 分钟后才看到新版页面。由于 `sw.js` 的版本号取自运行期文件的哈希，只要改动了任何运行期文件，已安装用户的旧缓存会被新 Service Worker 自动替换。
+
+> 想换到其它平台（Cloudflare Pages、Vercel、Netlify、对象存储 + CDN 等）时，直接发布上述运行期文件（或整个仓库的 `gh-pages` 分支内容）即可，无需任何构建设置。
 
 ## 测评说明：维度与计分
 
@@ -161,6 +190,7 @@ xinyu-love-test/
     ├── fetch-fonts.cjs         # 抓取并生成自托管字体 + fonts.css
     ├── make-icons.py           # Pillow 生成 PWA / favicon 图标
     ├── build-sw.cjs            # 扫描运行期文件生成 sw.js
+    ├── deploy-pages.cjs        # 同步运行期文件到 gh-pages 分支并推送（发布线上版本）
     ├── smoke-render.cjs        # Node 端模板渲染烟雾测试
     ├── e2e.cjs                 # 真实浏览器端到端实测（desktop/mobile/reduced/offline/file）
     ├── visual-tour.cjs         # 截取四型报告各区块（视觉巡检）
@@ -185,6 +215,7 @@ xinyu-love-test/
 | `python tests/make-icons.py` | 用 Pillow 以 4× 超采样重绘全部 PNG 图标（依赖 `Pillow`） | 修改品牌图形或图标时 |
 | `node tests/smoke-render.cjs` | 在 Node 的 `vm` 中加载 `data.js` 与模板，检查四型 × 过场/揭晓、平衡样本、四型弹窗、历史空/列表/进行中、缺失页、图表与圆环中无 `undefined` / `NaN` | 修改模板或数据后快速自检 |
 | `node tests/e2e.cjs` | 用本机 Edge / Chromium 做真实浏览器端到端实测（详见下节） | 发布前，或修改交互 / 样式后 |
+| `node tests/deploy-pages.cjs [--dry-run]` | 把运行期文件同步到 `gh-pages` 分支并推送，触发 GitHub Pages 重新构建 | 更新线上版本时（见「部署与更新」） |
 
 ## 自动化实测
 
@@ -207,7 +238,8 @@ node tests/e2e.cjs file
 ```
 
 - 默认地址 `http://127.0.0.1:8765/`，可用环境变量 `BASE_URL` 覆盖；浏览器路径可用 `EDGE_PATH` 覆盖。
-- 当前结果：**126 项断言全部通过**（desktop 87 / mobile 16 / reduced 4 / offline 11 / file 8）。
+- 当前结果：**本地 126 项断言全部通过**（desktop 87 / mobile 16 / reduced 4 / offline 11 / file 8）。
+- 线上验证：以 `BASE_URL=https://chiyu98.github.io/xinyu-love-test/` 对 GitHub Pages 上的正式站点重跑 desktop / mobile / reduced / offline 四个套件（共 118 项，含真实 HTTPS 下的 Service Worker 接管与断网全流程）同样全部通过；`file` 套件针对本地文件，不受 `BASE_URL` 影响。
 
 覆盖内容：
 
