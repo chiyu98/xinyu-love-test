@@ -737,8 +737,8 @@
   window.__XINYU_READY__ = true;
 
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => { /* 离线增强失败不影响使用 */ });
-    });
+    // 立即注册、不等 load：弱网下字体可能把 load 拖慢数秒，早注册能让离线缓存尽早就绪；
+    // 注册与安装都在后台进行，失败也不影响正常使用。
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* 离线增强失败不影响使用 */ });
   }
 })();

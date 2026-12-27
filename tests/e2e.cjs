@@ -108,11 +108,19 @@ async function checkCleanText(label, page) {
   check(label, !hit, hit);
 }
 async function freshHome(page) {
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  // 不用 networkidle：13 个字体子集是懒加载的，跨境弱网下可能比首页晚好几秒，
+  // 会让“网络空闲”迟迟不成立。改为等页面骨架 + 关键字体就绪（最多 30 秒）。
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
-  await page.reload({ waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
+  // 先等这次打开请求的字体都落地，再 reload：否则 reload 会取消仍在下载的字体（net::ERR_ABORTED），被监听误记为失败
+  await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 30000 }).catch(() => {});
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForSelector('.home-page');
+  await page.waitForFunction(() =>
+    document.fonts.check('700 48px "Noto Serif SC"') &&
+    document.fonts.check('400 16px "Noto Sans SC"') &&
+    document.fonts.check('italic 600 24px "Fraunces"') &&
+    document.fonts.check('500 14px "DM Sans"'), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(350);
 }
 
@@ -831,10 +839,12 @@ async function offlineFlow(browser) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   const log = monitor(page);
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  // 首访只等 DOM 就绪；字体与 SW 预缓存（21 项）随后在后台完成，最多等 45 秒
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 45000 });
+  await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 30000))]));
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const precache = swSrc.match(/const PRECACHE = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map((s) => s.slice(1, -1));
   const version = swSrc.match(/const VERSION = '([^']+)'/)[1];

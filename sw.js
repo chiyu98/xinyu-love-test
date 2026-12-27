@@ -10,7 +10,7 @@
    ========================================================= */
 'use strict';
 
-const VERSION = 'v2-8fbe6d1fd6';
+const VERSION = 'v2-383910cf8c';
 const CACHE = 'xinyu-precache-' + VERSION;
 const PRECACHE = [
   "index.html",
